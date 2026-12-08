@@ -1,29 +1,23 @@
 // 1:1 face matching: are the faces in two images the same person?
-// Usage: node examples/compare.js [reference.jpg] [candidate.jpg]
+// Usage: node examples/compare.js [reference.jpg] [candidate.jpg] [--threshold 0.67]
+import { parseArgs } from "node:util";
 import { client, imageArg, run, show } from "../src/env.js";
-import { THRESHOLDS, faceIssues } from "../src/veristack.js";
+
+const { values, positionals } = parseArgs({ options: { threshold: { type: "string" } }, allowPositionals: true });
 
 run(async () => {
   const vs = client();
-  const a = imageArg(process.argv[2], "person-a-1.jpg");
-  const b = imageArg(process.argv[3], "person-a-2.jpg");
+  const a = imageArg(positionals[0], "person-a-1.jpg");
+  const b = imageArg(positionals[1], "person-a-2.jpg");
 
-  const res = await vs.compareFaces(a, b);
+  const res = await vs.compareFaces(a, b, { threshold: values.threshold });
   show("POST /face/compare", res);
 
-  console.log(`\nFaces found: ${res.faces1.length} in image 1, ${res.faces2.length} in image 2`);
-  res.faces1.forEach((f, i) => warn(`image 1 face ${i}`, f));
-  res.faces2.forEach((f, i) => warn(`image 2 face ${i}`, f));
-
-  if (!res.results.length) return console.log("No face pair to compare.");
-  console.log("\nPairs:");
-  for (const r of [...res.results].sort((x, y) => y.similarity - x.similarity)) {
-    const same = r.similarity >= THRESHOLDS.similarity;
-    console.log(`  face1[${r.face1}] <-> face2[${r.face2}]  ${r.similarity.toFixed(4)}  ${same ? "SAME" : "different"}`);
+  console.log(`\nFaces found: ${res.faces_in_image1} in image 1, ${res.faces_in_image2} in image 2`);
+  if (res.decision === "no_face") {
+    return console.log(`No face in ${res.missing?.join(" and ") || "one of the images"}. Ask for a clearer photo.`);
   }
+  const verdict = res.decision === "match" ? "SAME PERSON" : "DIFFERENT PEOPLE";
+  console.log(`${verdict}: similarity ${res.similarity.toFixed(4)} (threshold ${res.policy.threshold}, ${res.policy.source})`);
+  for (const w of res.warnings) console.log(`  ! ${w}`);
 });
-
-function warn(label, f) {
-  const issues = faceIssues(f);
-  if (issues.length) console.log(`  ! ${label}: ${issues.join(", ")}`);
-}

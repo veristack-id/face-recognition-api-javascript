@@ -48,14 +48,10 @@ export function imageArg(arg, fallbackSample) {
   return full;
 }
 
-/** Print JSON with long base64 strings and landmark lists shortened. */
+/** Print JSON with long strings (base64) shortened. */
 export function show(label, data) {
   const trimmed = JSON.parse(
-    JSON.stringify(data, (k, v) => {
-      if (typeof v === "string" && v.length > 120) return `${v.slice(0, 40)}... (${v.length} chars)`;
-      if (k === "landmark_68" && Array.isArray(v)) return `[${v.length} points]`;
-      return v;
-    }),
+    JSON.stringify(data, (k, v) => (typeof v === "string" && v.length > 120 ? `${v.slice(0, 40)}... (${v.length} chars)` : v)),
   );
   console.log(`\n=== ${label} ===`);
   console.log(JSON.stringify(trimmed, null, 2));
@@ -67,6 +63,7 @@ export function run(main) {
     if (err instanceof VeristackError) {
       console.error(`\nAPI error ${err.status}${err.code ? ` (${err.code})` : ""}: ${err.message}`);
       if (err.body && typeof err.body === "object") console.error(JSON.stringify(err.body, null, 2));
+      if (err.requestId) console.error(`Request id: ${err.requestId} (quote it if you contact support)`);
     } else {
       console.error(err);
     }

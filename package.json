@@ -2,7 +2,7 @@
   "name": "veristack-face-recognition-api-javascript",
   "version": "1.0.0",
   "private": true,
-  "description": "Face recognition API examples: face matching (1:1), face search (1:N) and liveness detection with the Veristack API",
+  "description": "Face recognition API examples: face matching (1:1), face search (1:N) with collections, face login, liveness detection and age screening with the Veristack API",
   "keywords": [
     "face-recognition",
     "face-matching",
@@ -10,6 +10,8 @@
     "face-search",
     "liveness-detection",
     "anti-spoofing",
+    "age-verification",
+    "face-login",
     "kyc",
     "identity-verification",
     "veristack",
@@ -33,9 +35,12 @@
   },
   "scripts": {
     "compare": "node examples/compare.js",
+    "liveness": "node examples/liveness.js",
+    "age": "node examples/age.js",
     "enroll": "node examples/enroll.js",
     "search": "node examples/search.js",
-    "liveness": "node examples/liveness.js",
+    "face-login": "node examples/face-login.js",
+    "collections": "node examples/collections.js",
     "selfie-check": "node examples/selfie-check.js",
     "web": "node web/server.js"
   }

@@ -1,11 +1,13 @@
 // Selfie check: the usual onboarding pair.
-//   1. /liveness/check  the selfie shows a live person
-//   2. /face/compare    the selfie matches a reference photo (e.g. an ID portrait)
+//   1. /face/liveness  the selfie shows a live person
+//   2. /face/compare   the selfie matches a reference photo (e.g. the photo on an ID)
 // Liveness runs first, so you don't pay for a comparison when the selfie is a spoof.
+// To read the ID and run both checks in one call, see POST /verify in the
+// id-document-verification examples.
 //
 // Usage: node examples/selfie-check.js [selfie.jpg] [reference.jpg]
 import { client, imageArg, run } from "../src/env.js";
-import { THRESHOLDS, faceIssues } from "../src/veristack.js";
+import { captureIssues } from "../src/veristack.js";
 
 run(async () => {
   const vs = client();
@@ -13,20 +15,20 @@ run(async () => {
   const reference = imageArg(process.argv[3], "person-a-1.jpg");
 
   const live = await vs.checkLiveness(selfie);
-  const face = live.faces?.[0];
-  if (!face) return decide("REJECT", "No face in the selfie.");
-  const issues = faceIssues(face);
-  console.log(`Liveness: ${face.liveness.toFixed(3)}${issues.length ? `  (capture: ${issues.join(", ")})` : ""}`);
-  if (face.liveness < THRESHOLDS.liveness) {
-    return decide(issues.length ? "RETAKE" : "REJECT", "Selfie did not pass liveness.");
+  const retake = captureIssues(live.capture_checks);
+  console.log(`Liveness: ${live.decision}${typeof live.score === "number" ? ` (score ${live.score.toFixed(3)})` : ""}`);
+  if (live.decision === "no_face") return decide("RETAKE", "No face in the selfie.");
+  if (live.decision !== "live") {
+    return retake.length
+      ? decide("RETAKE", `Poor capture: ${retake.join(", ")}.`)
+      : decide("REJECT", "The selfie did not pass liveness.");
   }
 
   const cmp = await vs.compareFaces(reference, selfie);
-  const best = cmp.results.length ? Math.max(...cmp.results.map((r) => r.similarity)) : null;
-  console.log(`Similarity to reference: ${best?.toFixed(4) ?? "no face in reference"}`);
-  if (best === null) return decide("REVIEW", "No face found in the reference image.");
-  if (best < THRESHOLDS.similarity) return decide("REJECT", "Selfie does not match the reference.");
-  decide("APPROVE", "Live selfie that matches the reference.");
+  console.log(`Match:    ${cmp.decision}${typeof cmp.similarity === "number" ? ` (similarity ${cmp.similarity.toFixed(4)})` : ""}`);
+  if (cmp.decision === "no_face") return decide("REVIEW", `No face found in ${cmp.missing?.join(" and ") || "one of the images"}.`);
+  if (cmp.decision !== "match") return decide("REJECT", "The selfie does not match the reference.");
+  decide("APPROVE", "A live selfie that matches the reference.");
 });
 
 function decide(decision, why) {

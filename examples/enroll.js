@@ -1,44 +1,43 @@
-// Enroll faces for 1:N search: extract a template for each face and store it in
-// out/gallery.json. Templates are reusable: search later without re-uploading images.
+// Enroll faces into a collection for 1:N search and face login.
+// The collection stores face templates, never the images, and is private to your account.
 //
-// Usage: node examples/enroll.js [image ...]          (default: all person-*.jpg samples)
-//        node examples/enroll.js --name alice a.jpg    (label the entries)
-// Cost: one /face/templates call per image.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+// Usage: node examples/enroll.js [image ...] [--collection examples] [--subject user-1042] [--replace]
+//   With no images, enrolls person-a-1.jpg, person-b.jpg and person-c.jpg as
+//   person-a, person-b and person-c (person-a-2.jpg is kept back as a search probe).
+//   Without --subject, the subject id comes from the file name.
+// Cost: one enrollment per image.
 import { basename } from "node:path";
 import { parseArgs } from "node:util";
-import { SAMPLES_DIR, client, imageArg, run } from "../src/env.js";
+import { client, imageArg, run } from "../src/env.js";
 
-const GALLERY = "out/gallery.json";
+const { values, positionals } = parseArgs({
+  options: {
+    collection: { type: "string", default: "examples" },
+    subject: { type: "string" },
+    replace: { type: "boolean", default: false },
+  },
+  allowPositionals: true,
+});
 
-const { values, positionals } = parseArgs({ options: { name: { type: "string" } }, allowPositionals: true });
+/** person-a-1.jpg -> person-a. Use your own user ids, never names or emails. */
+const subjectFromFile = (file) => basename(file).replace(/\.\w+$/, "").replace(/-\d+$/, "");
 
 run(async () => {
   const vs = client();
-  const files = positionals.length
-    ? positionals.map((p) => imageArg(p))
-    : readdirSync(SAMPLES_DIR).filter((f) => f.startsWith("person-")).map((f) => imageArg(f));
+  const files = (positionals.length ? positionals : ["person-a-1.jpg", "person-b.jpg", "person-c.jpg"]).map((p) => imageArg(p));
+  const name = values.collection;
 
-  const gallery = existsSync(GALLERY) ? JSON.parse(readFileSync(GALLERY, "utf8")) : [];
+  if (await vs.ensureCollection(name)) console.log(`Created collection "${name}"`);
 
   for (const file of files) {
-    const res = await vs.faceTemplates(file);
-    const faces = res.faces ?? [];
-    faces.forEach((f, i) =>
-      gallery.push({
-        id: `${basename(file)}#${i}`,
-        name: values.name ?? basename(file).replace(/\.\w+$/, ""),
-        source: basename(file),
-        box: [f.x1, f.y1, f.x2, f.y2],
-        template: f.template,
-        enrolled_at: new Date().toISOString(),
-      }),
-    );
-    console.log(`${basename(file)}: ${faces.length} face(s) enrolled`);
+    const subject = values.subject ?? subjectFromFile(file);
+    try {
+      const res = await vs.enrollFace(name, subject, file, { replace: values.replace });
+      console.log(`OK    ${basename(file).padEnd(22)} -> ${res.subject_id} (${res.templates_for_subject} template(s))`);
+    } catch (err) {
+      // 422 no_face: enrollment needs exactly one clear face in the image.
+      console.log(`FAIL  ${basename(file).padEnd(22)} ${err.code ?? err.status}: ${err.message}`);
+    }
   }
-
-  mkdirSync("out", { recursive: true });
-  writeFileSync(GALLERY, JSON.stringify(gallery, null, 2));
-  console.log(`\nGallery now has ${gallery.length} face(s) -> ${GALLERY}`);
-  console.log("Next: node examples/search.js <probe.jpg>");
+  console.log(`\nNext: node examples/search.js person-a-2.jpg --collection ${name}`);
 });
