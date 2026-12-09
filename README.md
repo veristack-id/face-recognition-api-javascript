@@ -1,4 +1,4 @@
-# Face recognition API examples for Node.js: face matching, 1:N face search, liveness and age screening
+# Face recognition API for Node.js: face verification, 1:N face search, liveness detection and age check
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
@@ -8,7 +8,9 @@
 
 **New to Veristack?** [Sign in with GitHub](https://veristack.id/api/v1/auth/github?source=gh-face-js&next=/account) and your API key and free starting balance are ready in your account.
 
-Runnable Node.js examples and a browser demo for the [Veristack face recognition API](https://veristack.id/apis/face-matching?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=intro). Compare two faces (1:1 face matching / face verification), enroll faces into a collection and search it (1:N face search) or log a user in with their face, detect photo, screen and mask spoofs with face liveness detection, and screen a selfie against a minimum age. No dependencies, Node.js 20+.
+Zero-dependency Node.js 20+ client and runnable ES module examples for the [Veristack face recognition API](https://veristack.id/apis/face-matching?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=intro), built on the global `fetch` and `FormData`. Call `compareFaces()` for 1:1 face matching between two photos, enroll faces into a collection to get 1:N face search and face login, block photo, screen and mask spoofs with `checkLiveness()`, and screen a selfie against a minimum age with `estimateAge()`. A local browser demo is included.
+
+Looking for the Python version? See [face-recognition-api-python](https://github.com/veristack-ai/face-recognition-api-python).
 
 **[Get an API key](https://veristack.id/get-api-key?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=quicklinks)** |
 **[API reference](https://veristack.id/docs?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=quicklinks#face)** |
