@@ -1,12 +1,12 @@
 # Face recognition API examples for Node.js: face matching, 1:N face search, liveness and age screening
 
+[![Get a free API key with GitHub](https://img.shields.io/badge/Get%20a%20free%20API%20key-Continue%20with%20GitHub-155737?style=for-the-badge&logo=github&logoColor=white)](https://veristack.id/api/v1/auth/github?source=gh-face-js&next=/account)
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 [![API docs](https://img.shields.io/badge/docs-veristack.id-155737)](https://veristack.id/docs?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=badge#face)
 
 Runnable Node.js examples and a browser demo for the [Veristack face recognition API](https://veristack.id/apis/face-matching?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=intro). Compare two faces (1:1 face matching / face verification), enroll faces into a collection and search it (1:N face search) or log a user in with their face, detect photo, screen and mask spoofs with face liveness detection, and screen a selfie against a minimum age. No dependencies, Node.js 20+.
-
-**[Get a free API key with GitHub →](https://veristack.id/api/v1/auth/github?source=gh-face-js&next=/account)**
 
 **[Get an API key](https://veristack.id/get-api-key?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=quicklinks)** |
 **[API reference](https://veristack.id/docs?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=quicklinks#face)** |
@@ -28,7 +28,7 @@ Managing collections is free: `listCollections()`, `getCollection(name)`, `listS
 
 ## Setup
 
-[Sign in with GitHub](https://veristack.id/api/v1/auth/github?source=gh-face-js&next=/account) to get a free API key and starting balance, then put the key in `.env`.
+Create a free account to get your API key and starting balance, then set it in `.env`.
 
 ```bash
 cp .env.example .env     # set VERISTACK_API_KEY
