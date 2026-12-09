@@ -6,6 +6,8 @@
 
 Runnable Node.js examples and a browser demo for the [Veristack face recognition API](https://veristack.id/apis/face-matching?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=intro). Compare two faces (1:1 face matching / face verification), enroll faces into a collection and search it (1:N face search) or log a user in with their face, detect photo, screen and mask spoofs with face liveness detection, and screen a selfie against a minimum age. No dependencies, Node.js 20+.
 
+**[Get a free API key with GitHub →](https://veristack.id/api/v1/auth/github?source=gh-face-js&next=/account)**
+
 **[Get an API key](https://veristack.id/get-api-key?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=quicklinks)** |
 **[API reference](https://veristack.id/docs?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=quicklinks#face)** |
 **[Try it in the browser](https://veristack.id/playground?utm_source=github&utm_medium=readme&utm_campaign=face-recognition-api-javascript&utm_content=quicklinks)** |
@@ -25,6 +27,8 @@ Managing collections is free: `listCollections()`, `getCollection(name)`, `listS
 `deleteSubject(name, id)` and `deleteCollection(name)`.
 
 ## Setup
+
+[Sign in with GitHub](https://veristack.id/api/v1/auth/github?source=gh-face-js&next=/account) to get a free API key and starting balance, then put the key in `.env`.
 
 ```bash
 cp .env.example .env     # set VERISTACK_API_KEY
