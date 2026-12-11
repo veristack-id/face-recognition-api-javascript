@@ -22,10 +22,10 @@
   "homepage": "https://veristack.id/apis/face-matching",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/veristack-ai/face-recognition-api-javascript.git"
+    "url": "git+https://github.com/veristack-id/face-recognition-api-javascript.git"
   },
   "bugs": {
-    "url": "https://github.com/veristack-ai/face-recognition-api-javascript/issues"
+    "url": "https://github.com/veristack-id/face-recognition-api-javascript/issues"
   },
   "license": "MIT",
   "author": "Veristack (https://veristack.id)",
